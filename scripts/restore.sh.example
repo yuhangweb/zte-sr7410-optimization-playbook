@@ -1,0 +1,20 @@
+#!/bin/sh
+# Serialized restore wrapper.
+# Rename the original restore.sh to restore_body.sh, then install this as restore.sh.
+umask 077
+. /usercfg/<NS>/env.sh || exit 1
+LOCK=<RUN_DIR>/restore.lock
+
+i=0
+while ! mkdir "$LOCK" 2>/dev/null; do
+    i=$((i+1))
+    if [ "$i" -lt 60 ]; then
+        sleep 1
+    else
+        rmdir "$LOCK" 2>/dev/null
+        mkdir "$LOCK" 2>/dev/null || exit 1
+    fi
+done
+
+trap 'rmdir "$LOCK" 2>/dev/null' 0 1 2 15
+/bin/sh /usercfg/<NS>/restore_body.sh "$@"

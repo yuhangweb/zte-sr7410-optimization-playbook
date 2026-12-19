@@ -1,0 +1,7 @@
+#!/bin/sh
+[ -f /usercfg/sr7410-toolkit/enabled ] || exit 0
+GEO=/var/ext/bslot/sr7410-toolkit/mihomo/geosite.dat
+[ -e "$GEO" ] || { rm -f "$GEO" 2>/dev/null; ln -s /Plugin/.sr7410-toolkit/geosite.dat "$GEO" 2>/dev/null; }
+setsid /bin/sh /usercfg/sr7410-toolkit/service.sh boot </dev/null >/dev/null 2>&1 &
+setsid /bin/sh /usercfg/sr7410-toolkit/supervise.sh </dev/null >/dev/null 2>&1 &
+/bin/sh /usercfg/sr7410-toolkit/net-tune.sh >/dev/null 2>&1 &

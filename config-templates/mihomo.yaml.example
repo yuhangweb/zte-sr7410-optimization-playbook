@@ -1,0 +1,231 @@
+{
+  "allow-lan": true,
+  "bind-address": "<ROUTER_IP>",
+  "dns": {
+    "cache-expiration": 60,
+    "cache-size": 4096,
+    "default-nameserver": [
+      "223.5.5.5",
+      "119.29.29.29",
+      "180.76.76.76"
+    ],
+    "enable": true,
+    "enhanced-mode": "fake-ip",
+    "fake-ip-filter": [
+      "*.lan",
+      "*.local",
+      "*.localdomain",
+      "localhost",
+      "time.*.com",
+      "time.*.net",
+      "*.ntp.org.cn",
+      "*.pool.ntp.org",
+      "+.msftconnecttest.com",
+      "+.msftncsi.com",
+      "*.in-addr.arpa",
+      "geosite:cn"
+    ],
+    "fake-ip-range": "198.18.0.1/16",
+    "listen": "0.0.0.0:1053",
+    "nameserver": [
+      "223.5.5.5",
+      "119.29.29.29",
+      "180.76.76.76"
+    ],
+    "nameserver-policy": {
+      "geosite:cn": [
+        "223.5.5.5",
+        "119.29.29.29",
+        "180.76.76.76"
+      ]
+    },
+    "proxy-server-nameserver": [
+      "https://doh.pub/dns-query"
+    ],
+    "respect-rules": true
+  },
+  "external-controller": "<ROUTER_IP>:9090",
+  "external-ui": "<MIHOMO_RUN_DIR>/ui",
+  "inbound-tfo": true,
+  "keep-alive-idle": 100,
+  "keep-alive-interval": 30,
+  "log-level": "warning",
+  "mixed-port": 7890,
+  "mode": "rule",
+  "port": 0,
+  "profile": {
+    "store-fake-ip": false,
+    "store-selected": true
+  },
+  "proxies": [],
+  "proxy-groups": [
+    {
+      "interval": 300,
+      "lazy": false,
+      "name": "AUTO",
+      "tolerance": 50,
+      "type": "url-test",
+      "url": "https://www.gstatic.com/generate_204",
+      "use": [
+        "sub"
+      ]
+    },
+    {
+      "name": "PROXY",
+      "proxies": [
+        "AUTO",
+        "DIRECT"
+      ],
+      "type": "select",
+      "use": [
+        "sub"
+      ]
+    }
+  ],
+  "proxy-providers": {
+    "sub": {
+      "interval": 300,
+      "path": "<STATE_DIR>/subscription.yaml",
+      "type": "file"
+    }
+  },
+  "redir-port": 0,
+  "rule-providers": {
+    "apple": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/apple.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt"
+    },
+    "applications": {
+      "behavior": "classical",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/applications.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt"
+    },
+    "direct": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/direct.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt"
+    },
+    "gfw": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/gfw.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt"
+    },
+    "icloud": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/icloud.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt"
+    },
+    "private": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/private.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt"
+    },
+    "proxy": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/proxy.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt"
+    },
+    "reject": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/reject.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt"
+    },
+    "telegramcidr": {
+      "behavior": "ipcidr",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/telegramcidr.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt"
+    },
+    "tld-not-cn": {
+      "behavior": "domain",
+      "interval": 86400,
+      "path": "<MIHOMO_RUN_DIR>/ruleset/tld-not-cn.yaml",
+      "proxy": "PROXY",
+      "type": "http",
+      "url": "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/tld-not-cn.txt"
+    }
+  },
+  "rules": [
+    "RULE-SET,applications,DIRECT",
+    "RULE-SET,private,DIRECT",
+    "DOMAIN,clash.razord.top,DIRECT",
+    "DOMAIN,yacd.haishan.me,DIRECT",
+    "RULE-SET,reject,REJECT",
+    "RULE-SET,direct,DIRECT",
+    "RULE-SET,apple,DIRECT",
+    "RULE-SET,icloud,DIRECT",
+    "RULE-SET,proxy,PROXY",
+    "RULE-SET,gfw,PROXY",
+    "RULE-SET,telegramcidr,PROXY",
+    "RULE-SET,tld-not-cn,PROXY",
+    "MATCH,DIRECT"
+  ],
+  "secret": "<MIHOMO_SECRET>",
+  "sniffer": {
+    "enable": true,
+    "force-dns-mapping": false,
+    "override-destination": true,
+    "parse-pure-ip": true,
+    "sniff": {
+      "HTTP": {
+        "ports": [
+          80
+        ]
+      },
+      "TLS": {
+        "ports": [
+          443
+        ]
+      }
+    }
+  },
+  "socks-port": 0,
+  "tcp-concurrent": true,
+  "tproxy-port": 0,
+  "tun": {
+    "auto-detect-interface": false,
+    "auto-redirect": false,
+    "auto-route": false,
+    "device": "stk-tun",
+    "dns-hijack": [
+      "any:53"
+    ],
+    "enable": true,
+    "gso": true,
+    "gso-max-size": 65536,
+    "inet4-address": [
+      "198.18.0.1/30"
+    ],
+    "inet6-address": [],
+    "mtu": 1400,
+    "stack": "gvisor"
+  },
+  "unified-delay": true
+}

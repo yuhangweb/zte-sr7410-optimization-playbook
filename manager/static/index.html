@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SR7410 Toolkit</title><link rel="stylesheet" href="app.css"><script src="app.js" defer></script></head>
+<body><main>
+<header><div><h1>SR7410 Toolkit</h1><p class="muted">原厂固件扩展管理</p></div><button id="refresh">刷新状态</button></header>
+<p id="demo" class="notice" hidden>离线演示：以下为示例数据，操作不会修改设备。</p>
+<p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+<section id="auth" class="card"><h2>连接工具箱</h2><p class="muted">填写安装时生成的管理密钥。可运行 <code>sr7410 credential --state 安装状态目录</code> 查看；这不是路由器登录密码。</p><form id="authForm" class="row"><input id="token" type="password" aria-label="管理密钥" autocomplete="off" required placeholder="本机管理密钥"><button class="primary" type="submit">连接</button></form></section>
+<div id="content" hidden>
+<section class="card"><div class="section-head"><h2>Mihomo</h2><span id="mihomoBadge" class="badge">读取中</span></div>
+<div class="facts"><div><span>版本</span><strong id="mihomoVersion">—</strong></div><div><span>模式</span><strong id="mihomoMode">—</strong></div><div><span>LAN 流量接管</span><strong id="mihomoCapture">—</strong></div></div>
+<div class="row split"><div class="row"><button data-plugin="mihomo" data-action="start" class="primary">启动</button><button data-plugin="mihomo" data-action="stop">停止</button><button data-plugin="mihomo" data-action="restart">重启</button><button id="dashboard">打开 Mihomo 面板</button></div><label><input id="mihomoAuto" type="checkbox">开机自启</label></div>
+<div class="row feature"><label><input id="capture" type="checkbox">接管家中 IPv4 流量</label><span id="cnStatus" class="muted"></span></div>
+<form id="subscriptionForm" class="row"><input id="subscription" type="password" autocomplete="off" aria-label="订阅 URL" placeholder="Clash/Mihomo 订阅 URL" required><button id="importSubscription" type="submit">导入订阅</button></form><p class="muted">导入后在 Mihomo 面板选择节点。全局、规则或直连模式由 Mihomo 面板设置。</p>
+<div class="subbox">
+<div class="section-head"><h3>订阅管理（多地址）</h3><span id="subInfo" class="muted"></span></div>
+<div class="row"><textarea id="subUrls" rows="3" placeholder="每行一个订阅 URL（Clash/Mihomo YAML）"></textarea></div>
+<div class="row"><button id="saveSubs" class="primary">保存订阅列表</button><button id="refreshSubs">一键更新全部</button></div>
+<div id="subList" class="muted"></div>
+<div class="row feature"><label><input id="subScheduleEnabled" type="checkbox">每天定时更新</label><input id="subScheduleTime" type="time" value="04:00"><button id="saveSchedule">保存定时</button><span id="scheduleInfo" class="muted"></span></div>
+</div>
+<div class="yamlbox">
+<div class="section-head"><h3>配置编辑器</h3><div class="tabs"><button id="tabMerge" class="tab active">增量配置（推荐）</button><button id="tabFinal" class="tab">最终配置（只读）</button></div></div>
+<p id="configHint" class="muted">Mihomo 实际加载的是“最终配置”，它由订阅源 + 这里的增量配置合成。改这里增删规则/代理组，订阅更新不会丢失。支持 prepend-rules / append-rules / rules / proxy-groups / dns 等深度合并（兼容 clash-verge）。</p>
+<textarea id="mergeEditor" rows="12" spellcheck="false" placeholder="加载后可编辑增量配置"></textarea>
+<textarea id="yamlEditor" rows="12" spellcheck="false" readonly hidden></textarea>
+<div class="row" id="mergeActions"><button id="loadConfig" class="primary">加载配置</button><button id="saveMerge">保存并应用</button><span class="muted">保存即合并到最终配置并重载；失败自动回滚。</span></div>
+<div class="row" id="finalActions" hidden><button id="refreshFinal">刷新最终配置</button><span class="muted">这是 Mihomo 真正加载的 mihomo.yaml，由订阅源 + 增量配置合成，只读。要修改请切回“增量配置”。</span></div>
+</div>
+</section>
+<section class="card"><div class="section-head"><h2>系统信息</h2><span style="display:flex;gap:8px;align-items:center"><span id="sysBadge" class="badge">未打开</span><button id="sysToggle" class="small primary">打开面板</button></span></div><div id="sysPanel" hidden>
+<p class="muted" id="sysSample">—</p>
+<div class="facts"><div><span>CPU 温度</span><strong id="sysTemp">—</strong></div><div><span>CPU 占用</span><strong id="sysCpu">—</strong><div class="meter" id="sysCpuBar"><i></i></div></div><div><span>负载</span><strong id="sysLoad">—</strong></div><div><span>运行时间</span><strong id="sysUptime">—</strong></div><div><span>内存</span><strong id="sysMem">—</strong><div class="meter" id="sysMemBar"><i></i></div></div><div><span>可用内存</span><strong id="sysMemAvail">—</strong></div><div><span>无线芯片</span><strong id="sysChip">—</strong></div></div>
+<div class="facts"><div><span>WAN IPv4</span><strong id="sysWan4" class="mono">—</strong></div><div><span>WAN IPv6</span><strong id="sysWan6" class="mono">—</strong></div><div><span>连接数</span><strong id="sysConn">—</strong></div><div><span>WAN 流量 (收/发)</span><strong id="sysTraffic">—</strong></div></div>
+<div class="table"><table><thead><tr><th>接口</th><th>SSID</th><th>信道 / 频宽</th><th>频点 / 功率</th><th>客户端 / 底噪</th></tr></thead><tbody id="sysWifi"></tbody></table></div>
+<div class="table"><table><thead><tr><th>网口</th><th>状态</th><th>速率</th></tr></thead><tbody id="sysPorts"></tbody></table></div>
+<div class="table"><table><thead><tr><th>挂载点</th><th>类型</th><th>总量</th><th>已用</th><th>可用</th><th>使用率</th></tr></thead><tbody id="sysStorage"></tbody></table></div>
+</div>
+</section>
+<section class="card"><div class="section-head"><h2>ZeroTier</h2><span id="ztBadge" class="badge">读取中</span></div>
+<div class="facts"><div><span>节点 ID</span><strong id="ztNode" class="mono">—</strong></div><div><span>版本</span><strong id="ztVersion">—</strong></div><div><span>网络数量</span><strong id="ztCount">—</strong></div></div>
+<div class="row split"><div class="row"><button data-plugin="zerotier" data-action="start" class="primary">启动</button><button data-plugin="zerotier" data-action="stop">停止</button><button data-plugin="zerotier" data-action="restart">重启</button></div><label><input id="ztAuto" type="checkbox">开机自启</label></div>
+<form id="joinForm" class="row feature"><input id="network" type="text" aria-label="Network ID" maxlength="16" pattern="[0-9a-fA-F]{16}" spellcheck="false" placeholder="16 位 Network ID" required><button id="join" class="primary" type="submit">加入网络</button></form>
+<p class="muted">新节点需在 <a href="https://my.zerotier.com/" target="_top" rel="noreferrer">ZeroTier Central</a> 中授权。默认不接管互联网默认路由和 DNS。</p>
+<div id="noNetworks" class="empty">暂无网络</div><div class="table"><table id="networkTable" hidden><thead><tr><th>网络</th><th>状态 / 虚拟 IP</th><th>操作</th></tr></thead><tbody id="networks"></tbody></table></div>
+<div class="row feature"><span id="lanStatus"></span><button id="disableLAN" hidden>关闭局域网网关</button></div><p id="routeHint" class="muted"></p>
+</section>
+<section id="dashboardCard" class="card" hidden><div class="section-head"><h2>Mihomo 面板</h2><button id="closeDashboard">收起</button></div><p class="muted">后端地址：<code id="coreAddress"></code> <button id="copyToken" class="small">复制管理密钥</button></p><iframe id="coreFrame" title="Mihomo 面板" referrerpolicy="no-referrer"></iframe></section>
+</div><footer class="muted">实验版 0.1 · 仅适用于已验证的 SR7410 固件布局</footer>
+</main></body></html>

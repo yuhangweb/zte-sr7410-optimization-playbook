@@ -1,0 +1,18 @@
+# clash-verge 风格增量配置示例。
+# 订阅更新后会自动合并；删除条目后需重新导入订阅才能回到干净基线。
+
+prepend-rules:
+  # 示例：让大流量下载 CDN 直连，避免消耗代理流量。
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN-SUFFIX,steamcdn-a.akamaihd.net,DIRECT
+  - DOMAIN-SUFFIX,steamstatic.com,DIRECT
+
+# 可追加自己的规则、节点或代理组。
+# append-rules: []
+# prepend-proxies: []
+# prepend-proxy-groups: []
+
+# map 类型会深度合并，例如：
+# dns:
+#   fake-ip-filter:
+#     - "+.example.local"
