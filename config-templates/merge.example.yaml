@@ -1,18 +1,96 @@
-# clash-verge 风格增量配置示例。
-# 订阅更新后会自动合并；删除条目后需重新导入订阅才能回到干净基线。
+# SR7410 本机优化 merge 片段
+# 由 manager 在每次全量导入订阅后自动应用（refreshSubscriptions -> applyMerge）。
+# 目的：把「路由器核心国内直连」所需的本机配置与订阅源彻底解耦。
+#   订阅源只负责：节点(proxies) / 代理组(proxy-groups) / http 规则集 url。
+#   merge.yaml 负责：DNS 国内直连、cncidr 国内网段直连、性能开关、TUN 参数。
+# 这样订阅更新不会覆盖国内直连，国内直连更新也不依赖订阅。
+#
+# 注意：applyMerge 语义 —— rules 整体替换；prepend-rules 插到最前；
+#       dns / tun / rule-providers 等 map 深度合并。
 
+# ---------------------------------------------------------------- DNS
+# 国内域名走国内 UDP DNS 拿真实 IP（不进 fake-ip），配合内核 table 20277
+# 从 ppp0 直连出去。这是国内直连不卡的关键。
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  listen: 0.0.0.0:1053
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 180.76.76.76
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 180.76.76.76
+  nameserver-policy:
+    geosite:cn:
+      - 223.5.5.5
+      - 119.29.29.29
+      - 180.76.76.76
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+  respect-rules: true
+  cache-size: 4096
+  cache-expiration: 60
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.localdomain"
+    - localhost
+    - "time.*.com"
+    - "time.*.net"
+    - "*.ntp.org.cn"
+    - "*.pool.ntp.org"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "*.in-addr.arpa"
+    - geosite:cn
+
+# ---------------------------------------------------------------- RULE PROVIDERS
+# 国内 IPv4/IPv6 CIDR 规则集（Loyalsoldier cncidr，走本地缓存 + 每日更新）。
+# 通过代理下载（路由器直连外网不通），path 落在 SAFE_PATHS 内。
+rule-providers:
+  cncidr:
+    type: http
+    behavior: ipcidr
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/cncidr.txt
+    path: /var/ext/bslot/sr7410-toolkit/mihomo/ruleset/cncidr.yaml
+    interval: 86400
+    proxy: PROXY
+
+# 国内网段直连规则放到最前：命中 cncidr 的流量走 DIRECT，
+# 由内核策略路由 table 20277 throw 回落 ppp0，不经 mihomo TUN。
+# 只插入这一条由本 merge 自己定义的 provider（确定存在），
+# 其余 DIRECT/PROXY 域名规则交给订阅源自己的 rules，避免依赖订阅源
+# 规则集名称而变化导致 mihomo -t 校验失败（那会造成全量导入失败）。
 prepend-rules:
-  # 示例：让大流量下载 CDN 直连，避免消耗代理流量。
-  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
-  - DOMAIN-SUFFIX,steamcdn-a.akamaihd.net,DIRECT
-  - DOMAIN-SUFFIX,steamstatic.com,DIRECT
+  - RULE-SET,cncidr,DIRECT
 
-# 可追加自己的规则、节点或代理组。
-# append-rules: []
-# prepend-proxies: []
-# prepend-proxy-groups: []
+# ---------------------------------------------------------------- TUN
+tun:
+  gso: true
+  gso-max-size: 65536
 
-# map 类型会深度合并，例如：
-# dns:
-#   fake-ip-filter:
-#     - "+.example.local"
+# ---------------------------------------------------------------- 性能开关
+tcp-concurrent: true
+unified-delay: true
+inbound-tfo: true
+keep-alive-idle: 100
+keep-alive-interval: 30
+
+sniffer:
+  enable: true
+  force-dns-mapping: false
+  override-destination: true
+  parse-pure-ip: true
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80]
+
+profile:
+  store-fake-ip: false
+  store-selected: true
